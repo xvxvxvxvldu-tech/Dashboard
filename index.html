@@ -5,35 +5,36 @@
     <title>System Dashboard</title>
     <style>
         body { background-color: #0a0a0a; color: #00ff00; font-family: 'Courier New', monospace; padding: 20px; }
-        .victim { border: 1px solid #00ff00; padding: 10px; margin-bottom: 10px; background: #1a1a1a; }
+        .victim { border: 1px solid #00ff00; padding: 15px; margin-bottom: 10px; background: #1a1a1a; }
         h1 { text-align: center; color: #fff; }
-        #log { height: 600px; overflow-y: scroll; border: 1px solid #333; padding: 10px; }
+        #log { height: 600px; overflow-y: auto; border: 1px solid #333; padding: 10px; }
         .status { text-align: center; color: #666; margin-top: 10px; }
     </style>
 </head>
 <body>
     <h1>SYSTEM UPDATE LOG</h1>
     <div id="log"></div>
-    <div class="status">Waiting for system updates...</div>
+    <div class="status">Syncing...</div>
 
     <script>
         async function checkUpdates() {
             try {
-                const response = await fetch('/data.txt');
+                // Fetches the raw data from the server
+                const response = await fetch('/data.txt?t=' + new Date().getTime()); 
                 if (response.ok) {
                     const text = await response.text();
-                    document.getElementById('log').innerHTML = text.split('\n').map(line => 
-                        line ? `<div class="victim">${line}</div>` : ''
+                    document.getElementById('log').innerHTML = text.split('\n').filter(line => line).map(line => 
+                        `<div class="victim">${line}</div>`
                     ).join('');
                 }
             } catch (e) {
-                console.log("Syncing...");
+                console.log("Waiting for connection...");
             }
         }
 
+        // Check every 2 seconds
         setInterval(checkUpdates, 2000);
         checkUpdates();
     </script>
 </body>
 </html>
-
